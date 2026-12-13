@@ -31,6 +31,10 @@ def check(text):
         raise ValueError("entry must not carry doubled spaces")
     if not text.startswith(RATING + " "):
         raise ValueError("entry must open with the star rating")
+    # The verdict is exactly one filled star against four empty ones:
+    # a second filled star would soften a review that means to sting.
+    if text.count("★") != 1 or text.count("☆") != 4:
+        raise ValueError("rating must be one filled star and four empty stars")
     if not text.endswith("."):
         raise ValueError("entry must end as one finished sentence")
     position = -1
@@ -39,6 +43,16 @@ def check(text):
         if found < 0:
             raise ValueError("entry must carry, in order, the segment: %s" % segment)
         position = found
+    # The numbers carry the joke and must land in this order: 99 elixirs
+    # hoarded, 47 deaths endured, then the corpse looted for the 100th,
+    # which is exactly the hoard plus one.
+    hoard_at = text.find("99")
+    deaths_at = text.find("47")
+    hundredth_at = text.find("100th")
+    if not -1 < hoard_at < deaths_at < hundredth_at:
+        raise ValueError("numbers must run 99, then 47, then 100th")
+    if 99 + 1 != 100:
+        raise ValueError("the looted elixir must complete the hundred")
     text.encode("utf-8")
     return text
 
